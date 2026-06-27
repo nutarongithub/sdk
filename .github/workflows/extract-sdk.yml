@@ -1,0 +1,30 @@
+name: Extract macOS SDK
+on:
+  workflow_dispatch:
+
+jobs:
+  extract:
+    runs-on: macos-26
+    steps:
+      - name: Select Xcode 26.1
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '26.1'
+
+      - name: Confirm version
+        run: xcodebuild -version
+
+      - name: Zip the SDK
+        run: |
+          SDK_PATH=$(xcrun --sdk macosx --show-sdk-path)
+          SDK_NAME=$(basename "$SDK_PATH")
+          echo "Found $SDK_NAME at $SDK_PATH"
+          cd "$(dirname "$SDK_PATH")"
+          zip -r -y "$RUNNER_TEMP/$SDK_NAME.zip" "$SDK_NAME"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MacOSX26.1.sdk
+          path: ${{ runner.temp }}/MacOSX26.1.sdk.zip
+          retention-days: 3
