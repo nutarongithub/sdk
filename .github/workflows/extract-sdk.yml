@@ -18,9 +18,15 @@ jobs:
         run: |
           SDK_PATH=$(xcrun --sdk macosx --show-sdk-path)
           SDK_NAME=$(basename "$SDK_PATH")
-          echo "Found $SDK_NAME at $SDK_PATH"
-          cd "$(dirname "$SDK_PATH")"
+          REAL_PATH=$(python3 -c "import os,sys; print(os.path.realpath(sys.argv[1]))" "$SDK_PATH")
+          echo "SDK_PATH=$SDK_PATH"
+          echo "REAL_PATH=$REAL_PATH"
+          mkdir -p "$RUNNER_TEMP/sdkstage"
+          ditto "$REAL_PATH" "$RUNNER_TEMP/sdkstage/$SDK_NAME"
+          du -sh "$RUNNER_TEMP/sdkstage/$SDK_NAME"
+          cd "$RUNNER_TEMP/sdkstage"
           zip -r -y "$RUNNER_TEMP/$SDK_NAME.zip" "$SDK_NAME"
+          ls -lh "$RUNNER_TEMP/$SDK_NAME.zip"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
